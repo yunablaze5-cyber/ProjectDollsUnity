@@ -392,3 +392,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c347a1e241494eaea819a68a6b3dcbbf, type: 3}
   m_Name:
   m_EditorClassIdentifier:
+  startingScenario: 2
+  stationaryEnemy: 0

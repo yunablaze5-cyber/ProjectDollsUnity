@@ -41,3 +41,27 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Ground
+    uniqueID: 1054000001
+    locked: 0
+  - name: Terrain
+    uniqueID: 1054000002
+    locked: 0
+  - name: Decoration
+    uniqueID: 1054000003
+    locked: 0
+  - name: Obstacles
+    uniqueID: 1054000004
+    locked: 0
+  - name: Objectives
+    uniqueID: 1054000005
+    locked: 0
+  - name: Highlights
+    uniqueID: 1054000006
+    locked: 0
+  - name: Units
+    uniqueID: 1054000007
+    locked: 0
+  - name: Effects
+    uniqueID: 1054000008
+    locked: 0

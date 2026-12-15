@@ -14,6 +14,7 @@ namespace ProjectDoll
             Move = move;
         }
 
+        internal void Heal(int amount) => HP = System.Math.Min(MaxHP, HP + amount);
         internal void Hit(int damage) => HP = System.Math.Max(0, HP - damage);
     }
 }

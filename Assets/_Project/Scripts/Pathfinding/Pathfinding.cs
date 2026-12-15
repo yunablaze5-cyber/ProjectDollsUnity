@@ -6,7 +6,7 @@ namespace ProjectDoll
     public sealed class Pathfinding
     {
         readonly Dictionary<GridCell, GridCell> previous = new Dictionary<GridCell, GridCell>();
-        public Pathfinding(GridManager map, GridCell start, GridCell occupied, int limit)
+        public Pathfinding(SandboxBoard map, GridCell start, GridCell occupied, int limit)
         {
             var queue = new Queue<GridCell>();
             previous.Add(start, start);

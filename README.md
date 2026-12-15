@@ -1,27 +1,28 @@
-# Project D.O.L.L. · Prototipo táctico
+# Project D.O.L.L. · Simulador táctico
 
-Abre esta carpeta con Unity 6000.7.0f1. Conserva los paquetes de Packages/manifest.json y packages-lock.json. El proyecto usa URP 2D y el nuevo Input System.
+Abre el proyecto con Unity 6000.7.0f1. En Project, abre Assets/_Project/Scenes/Missions/Prototype_TacticalCombat.unity y pulsa Play. El tablero aparece en Game durante la ejecución. El objeto TacticalPrototype tiene el componente TacticalHUD. En el Inspector puedes elegir Starting Scenario y Stationary Enemy antes de entrar en Play.
 
-## Primera partida
+## Pruebas rápidas
 
-1. Abre Assets/_Project/Scenes/Missions/Prototype_TacticalCombat.unity en el panel Project.
-2. Pulsa Play y abre la pestaña Game. El tablero se dibuja en ejecución. La cámara y la luz provienen de la plantilla.
-3. Selecciona A y pulsa una casilla turquesa. El movimiento se confirma al hacer clic. El botón derecho quita la selección sin deshacerlo.
-4. Con A seleccionada, pulsa E o Atacar si ambas unidades comparten un borde. Atacar termina el turno. También puedes pulsar Terminar turno para esperar.
-5. Para probar una victoria rápida, espera sin moverte hasta que el enemigo esté al lado y ataca tres veces, seleccionando A en cada ronda. Para probar una derrota, sigue esperando.
-6. Pulsa Reiniciar combate para volver al estado inicial.
+Las tres pestañas reinician HP, energía, turnos y posiciones. El modo fijo o móvil se conserva. A es la unidad aliada y E es la enemiga. A comienza seleccionada. El clic derecho suelta la selección y un clic en A la recupera.
 
-## Dónde modificar el prototipo
+| Pestaña | Prueba | Resultado esperado |
+|---|---|---|
+| Movimiento | Pasa el ratón por las casillas turquesas, pulsa una y usa Deshacer paso. | Ruta numerada de hasta cuatro pasos sin atravesar obstáculos. A vuelve al origen y puede moverse otra vez. |
+| Combate | Pulsa Guardia y luego Recuperar en la siguiente ronda. | A recibe 2 de daño. Recupera 2 HP hasta el máximo de 24 y recibe 6, quedando en 18. |
+| Habilidades | Cambia Enemigo a fijo y pasa el ratón sobre Pulso. Usa Pulso dos veces en rondas consecutivas. | E está a cuatro casillas, dentro del rango violeta. Baja de 20 a 10 HP y después a 0. A termina con 24 HP. |
 
-Dentro de Assets/_Project/Scripts se encuentran los siguientes componentes.
+## Reglas provisionales
 
-- Grid/GridManager.cs define el mapa de 10 × 10 y los obstáculos. El origen es la esquina superior izquierda.
-- Pathfinding/Pathfinding.cs calcula el alcance y las rutas con búsqueda en anchura. Cada paso ortogonal cuesta un punto.
-- Turns/TurnManager.cs define posiciones, HP, daño, movimiento, fases y decisiones del enemigo. Los valores son provisionales.
-- UI/TacticalHUD.cs se conecta al objeto TacticalPrototype. Lee Mouse.current y dibuja la interfaz temporal con IMGUI. No requiere referencias del Inspector.
-- Units/Unit.cs y Grid/GridCell.cs contienen el estado de las unidades y las coordenadas.
+- Se permite un movimiento opcional y una acción por ronda. Atacar, usar habilidades o terminar turno cierra la fase. Solo puedes deshacer el movimiento antes de cerrar la fase.
+- Atacar inflige 8 de daño a distancia 1. Haz clic en E o usa Atacar. Las habilidades se activan directamente con sus botones.
+- Pulso cuesta 3 EN e inflige 10 de daño a distancia de 1 a 4 contando pasos horizontales y verticales. Puede atravesar obstáculos.
+- Guardia cuesta 1 EN y reduce en 4 el daño de la siguiente fase enemiga. Recuperar cuesta 2 EN y restaura hasta 8 HP sin exceder el máximo.
+- A recupera 1 EN al comenzar cada nueva ronda, hasta 6 EN. El enemigo móvil avanza hasta tres casillas. Ambos modos enemigos atacan si terminan junto a A.
+- Reiniciar repite la prueba actual. Los valores son temporales y se ajustan en Scripts/Turns/TurnManager.cs y Scripts/Combat/Skill.cs dentro de Assets/_Project.
 
-El menú Project DOLL > Run Prototype Checks ejecuta las comprobaciones de lógica. Consulta Window > General > Console para ver el resultado. Para generar una versión de Windows, abre File > Build Profiles, selecciona Windows y revisa que Prototype_TacticalCombat figure como primera escena activa en Scene List antes de pulsar Build.
+## Desarrollo
 
-La interfaz usa fichas temporales. Tilemap, arte definitivo, captura, laboratorio y campaña quedan para etapas posteriores.
+Grid/GridManager.cs contiene el mapa lógico de 10 × 10 con origen arriba a la izquierda. Pathfinding/Pathfinding.cs calcula el alcance con búsqueda en anchura. UI/TacticalHUD.cs dibuja fichas temporales mediante IMGUI y recibe el ratón del Input System. No requiere asignar referencias de escena adicionales.
 
+Ejecuta Project DOLL > Run Prototype Checks para comprobar las reglas. Revisa Window > General > Console. Para probar la interfaz usa Play y las tres pruebas rápidas. La escena de prueba es la primera habilitada en File > Build Profiles > Scene List.

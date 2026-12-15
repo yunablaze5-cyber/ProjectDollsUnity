@@ -4,14 +4,14 @@ namespace ProjectDoll.Editor
 {
     public static class PrototypeChecks
     {
-#if UNITY_EDITOR
+
         [UnityEditor.MenuItem("Project DOLL/Run Prototype Checks")]
         public static void Run()
         {
             Verify();
             UnityEngine.Debug.Log("Project DOLL: prototype checks passed.");
         }
-#endif
+
         static void Check(bool ok, string message)
         {
             if (!ok) throw new InvalidOperationException(message);
@@ -58,6 +58,56 @@ namespace ProjectDoll.Editor
             game.EndTurn();
             game.Attack();
             Check(game.State == Phase.Defeat, "Terminal state");
+            VerifyScenarios();
+        }
+
+        static void VerifyScenarios()
+        {
+            var game = new TurnManager(Scenario.Movement);
+            var origin = game.Ally.Position;
+            game.Use(Skill.Pulse);
+            Check(game.Energy == 6 && game.State == Phase.Player, "Reject distant pulse");
+            Check(game.Move(new GridCell(4,7)), "Preview move");
+            game.UndoMove();
+            Check(!game.Moved && game.Ally.Position.Equals(origin), "Undo position");
+            Check(game.Move(new GridCell(1,7)), "Change destination");
+            game.EndTurn();
+            game.UndoMove();
+            Check(game.Ally.Position.Equals(new GridCell(1,7)), "No undo after commitment");
+
+            game = new TurnManager(Scenario.Skills, true);
+            var target = game.Enemy.Position;
+            Check(game.Ally.Position.Distance(target) == 4 && game.CanUse(Skill.Pulse), "Pulse boundary");
+            Check(!game.CanUse(Skill.Recover), "No healing at full HP");
+            game.Use(Skill.Pulse);
+            game.Use(Skill.Pulse);
+            Check(game.Enemy.HP == 10 && game.Energy == 3, "Single action");
+            game.EnemyTurn();
+            Check(game.Energy == 4 && game.Enemy.Position.Equals(target), "Stationary and recharge");
+            game.Use(Skill.Pulse);
+            game.EnemyTurn();
+            Check(game.State == Phase.Victory && game.Ally.HP == 24, "Pulse victory");
+            Check(!game.CanUse(Skill.Guard), "Terminal skill lock");
+
+            game = new TurnManager(Scenario.Melee, true);
+            Check(game.CanAttack, "Melee start");
+            game.Use(Skill.Guard);
+            game.EnemyTurn();
+            Check(game.Ally.HP == 22, "Guard mitigation");
+            game.Use(Skill.Recover);
+            Check(game.Ally.HP == 24, "Healing cap");
+            game.EnemyTurn();
+            Check(game.Ally.HP == 18, "Guard expires");
+            for (int i=0; i<4; i++)
+            {
+                game.Use(Skill.Recover);
+                game.EnemyTurn();
+            }
+            Check(game.Energy == 1 && !game.CanUse(Skill.Pulse), "Insufficient energy");
+            game.Use(Skill.Recover);
+            Check(game.State == Phase.Player && game.Energy == 1, "No invalid cost");
+            game.ToggleStationary();
+            Check(!game.Stationary, "Toggle AI");
         }
     }
 }
